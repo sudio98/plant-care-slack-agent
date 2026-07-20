@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "identification_policy": {
+    "rule": "Every plant record stores a proposed_identification and an identification_confidence. Photo-based identification is probabilistic and is never auto-upgraded to confirmed.",
+    "confidence_scale": ["HIGH", "MEDIUM_HIGH", "MEDIUM", "MEDIUM_LOW", "LOW"],
+    "confirmation": {
+      "trigger": "Only an explicit statement from a user in conversation (e.g. 'yes, P02 is a Crassula ovata Tricolor').",
+      "on_confirmation": "Set identification.confirmed = true, identification.confirmed_by = <user>, identification.confirmed_at = <timestamp>. Keep the original proposed value alongside the confirmation for the audit trail.",
+      "forbidden": "Do not infer confirmation from silence, from a later photo, or from the plant simply surviving care. Do not restate a proposed identification as fact in any message."
+    }
+  },
+  "watering_check_policy": {
+    "rule": "A soil-check date marks when to ASK, not when to water.",
+    "on_check_window_reached": [
+      "Notify/ask the user for the plant's current soil condition using its care_profile.soil_check_method.",
+      "Do not suggest or imply that watering is due before soil condition is reported."
+    ],
+    "on_soil_condition_reported": {
+      "if_matches_water_only_if": "Recommend watering (amount governed by watering_amount_policy).",
+      "if_not_matches": "Log the soil_condition_history entry, do not recommend watering, and schedule the next check (window length may shift per seasonal_adjustment_policy)."
+    }
+  },
+  "notification_policy": {
+    "allowed_triggers": [
+      "soil_check_trigger_reached",
+      "unresolved_health_warning",
+      "scheduled_follow_up_due"
+    ],
+    "forbidden_triggers": [
+      "daily_summary",
+      "routine_status_digest",
+      "no_new_information_reminder"
+    ],
+    "rule": "Send a notification only for an allowed trigger, and only once per open trigger until it resolves."
+  },
+  "duplicate_notification_protection": {
+    "rule": "Each plant tracks at most one open_trigger_id at a time. While a trigger is open (soil-check asked but not yet answered, health warning unresolved, or follow-up not yet completed), do not send another notification for the same plant even if its scheduled date recurs.",
+    "resolution": "A trigger closes when the user reports the requested soil condition, the health warning is marked resolved, or the follow-up action is completed. Only then can a new trigger open.",
+    "cooldown_hours_default": 24
+  },
+  "seasonal_adjustment_policy": {
+    "rule": "Soil-check windows are extended during low-light/dormant periods and may shorten during active growth, based on the office's local season.",
+    "requires": "global_settings.office_timezone",
+    "priority_candidates": ["P02", "P03", "P04", "P09"]
+  },
+  "watering_amount_policy": {
+    "rule": "Never assign a precise milliliter amount until pot_info.diameter_cm, pot_info.has_drainage_hole, pot_info.hidden_nursery_pot, a last_watering_date, an approximate previous watering amount, and current soil condition are all recorded for that plant.",
+    "after_data_collected": "Provide an initial recommended range (not a single precise value) based on pot size/drainage/soil state, then let the user correct it based on observed runoff/drainage after the next watering.",
+    "correction_loop": "Log each user-reported drainage observation against the prior recommendation to refine future amounts for that specific plant."
+  },
+  "summary_policy": {
+    "rule": "Do not generate daily or periodic status summaries of all plants. Communication is limited to the allowed notification triggers above, or direct user queries."
+  }
+}

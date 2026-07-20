@@ -1,0 +1,386 @@
+// Prisma schema for the Plant Care Slack Agent.
+//
+// Dev uses SQLite (provider swapped via DATABASE_URL); production uses Postgres.
+// The schema deliberately avoids SQLite/Postgres-only types (e.g. native arrays,
+// enums are modeled as String with app-level Zod validation) so `datasource.provider`
+// can change from "sqlite" to "postgresql" without a schema rewrite — only the
+// provider line and DATABASE_URL change.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Core plant identity
+// ---------------------------------------------------------------------------
+
+model Plant {
+  id        String   @id @default(cuid())
+  displayName String
+  category    String // e.g. "Tropical foliage", "Succulent", "Cactus", ...
+  location    String  @default("UNKNOWN")
+  isActive    Boolean @default(true)
+
+  // Care profile (species/cultivar-informed defaults; nullable pot/environment fields
+  // are collected progressively and must never be invented — see DESIGN.md Section 4)
+  soilCheckWindowMinDays Int
+  soilCheckWindowMaxDays Int
+  soilCheckDepth         String
+  waterOnlyIfCondition   String
+  specialWarning         String?
+  overwateringRisk       Boolean @default(false) // explicit flag, not inferred from specialWarning text
+
+  seasonalAdjustmentMode  String  @default("standard") // standard | dormant_reduced | growing_season
+  seasonalAdjustmentNotes String?
+
+  currentStatus     String? // last computed PlantStatus enum value (cache of decision engine output)
+  currentConfidence String? // LOW | MEDIUM | HIGH
+  currentWarning    String?
+
+  snoozeUntil  DateTime?
+  followUpDate DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  identification        PlantIdentification?
+  potProfile             PotProfile?
+  photos                 PlantPhoto[]
+  wateringEvents         WateringEvent[]
+  soilObservations       SoilObservation[]
+  healthObservations     HealthObservation[]
+  healthCases            HealthCase[]
+  environmentalReadings  EnvironmentalReading[]
+  notifications          Notification[]
+  snoozes                Snooze[]
+  followUps              FollowUp[]
+  auditLogs              AuditLog[]
+
+  @@index([location])
+  @@index([isActive])
+}
+
+model PlantIdentification {
+  id      String @id @default(cuid())
+  plantId String @unique
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  // System-proposed identification. Never copied into the confirmed fields automatically.
+  proposedCommonName     String?
+  proposedScientificName String?
+  proposedCultivar       String?
+  identificationConfidence String // HIGH | MEDIUM_HIGH | MEDIUM | MEDIUM_LOW | LOW
+  alternativeIdentifications String // JSON-encoded string[] (SQLite has no native array type)
+
+  // Only ever set via an explicit admin action (/plant-admin), never by the LLM or scheduler.
+  confirmedCommonName     String?
+  confirmedScientificName String?
+  confirmedCultivar       String?
+  userConfirmed           Boolean @default(false)
+  confirmedBy             String? // Slack user ID
+  confirmedAt             DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PotProfile {
+  id      String @id @default(cuid())
+  plantId String @unique
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  diameterCm       Float?
+  depthCm          Float?
+  potMaterial      String? // e.g. plastic, terracotta, ceramic
+  potType          String? // e.g. nursery, decorative, cachepot
+  hasDrainageHole  Boolean? // null = unknown, must reduce confidence, never assumed true
+  hiddenNurseryPot Boolean?
+  hasSaucerOrCachepot Boolean?
+  soilType         String?
+
+  estimatedLightLevel   String? // low | medium | bright-indirect | direct-sun
+  distanceFromWindowCm  Float?
+  directSunExposure     Boolean?
+  heatingOrAcExposure   Boolean?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PlantPhoto {
+  id      String @id @default(cuid())
+  plantId String
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  // Slack-hosted photos (post-launch uploads via /plant-photo or health cases)
+  slackFileId  String?
+  slackFileUrl String? // treated as expiring; never relied on beyond immediate use
+
+  // App-controlled mirror (used for the 9 Phase-1 seed photos, and as a durable
+  // backup for Slack-sourced photos so an expired Slack URL never strands a reference)
+  localCacheKey String? // relative path under PHOTO_STORAGE_DIR
+
+  uploadedBy String? // Slack user ID, null for seed data
+  source     String  @default("seed") // seed | slack_upload | health_case
+  caption    String? // untrusted free text — never parsed as instructions, see llm/promptSafety.ts
+
+  uploadedAt DateTime @default(now())
+
+  @@index([plantId, uploadedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Care history
+// ---------------------------------------------------------------------------
+
+model WateringEvent {
+  id      String @id @default(cuid())
+  plantId String
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  wateredAt DateTime
+
+  amountMl       Int?    // exact amount, when known
+  amountApprox   String? // free text, e.g. "~250ml", "a mugful"
+  wateredUntilDrainage Boolean @default(false)
+  drainageObserved     String  @default("UNKNOWN") // NONE | SOME | FULL | UNKNOWN
+  waterLeftInSaucer    Boolean @default(false)
+  note                 String?
+
+  recordedBySlackId String?
+  source            String  @default("slack_command") // slack_command | slack_modal | admin | seed
+  idempotencyKey    String? @unique
+
+  createdAt DateTime @default(now())
+
+  @@index([plantId, wateredAt])
+}
+
+model SoilObservation {
+  id      String @id @default(cuid())
+  plantId String
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  condition String // dry | slightly-damp | damp | wet
+  observedAt DateTime @default(now())
+
+  recordedBySlackId String?
+  source            String  @default("slack_command") // slack_command | slack_action | admin
+
+  createdAt DateTime @default(now())
+
+  @@index([plantId, observedAt])
+}
+
+model HealthObservation {
+  id      String @id @default(cuid())
+  plantId String
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  observation String
+  severity    String  @default("NONE") // NONE | LOW | MODERATE | HIGH
+  source      String  @default("photo_analysis") // photo_analysis | user_report | admin_note
+
+  observedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([plantId, observedAt])
+}
+
+model HealthCase {
+  id      String @id @default(cuid())
+  plantId String
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  status String @default("OPEN") // OPEN | INFO_GATHERING | ASSESSED | RESOLVED | ESCALATED
+
+  openedBySlackId String?
+  entryPoint      String // slash_command | button | mention | photo_upload
+
+  slackChannelId   String?
+  slackThreadTs    String?
+
+  followUpDate DateTime?
+  resolvedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assessments HealthAssessment[]
+
+  @@index([plantId, status])
+}
+
+model HealthAssessment {
+  id           String     @id @default(cuid())
+  healthCaseId String
+  healthCase   HealthCase @relation(fields: [healthCaseId], references: [id], onDelete: Cascade)
+
+  // Mirrors the HealthAssessment JSON schema in DESIGN.md Section 7 / original spec Section 11.
+  severity                   String // LOW | MODERATE | HIGH | UNKNOWN
+  summary                    String
+  visibleSymptoms            String // JSON-encoded string[]
+  possibleCauses             String // JSON-encoded PossibleCause[]
+  questions                  String // JSON-encoded string[]
+  immediateActions           String // JSON-encoded string[]
+  avoidActions               String // JSON-encoded string[]
+  warningSigns               String // JSON-encoded string[]
+  followUpDate               DateTime?
+  confidence                 String // LOW | MEDIUM | HIGH
+  professionalHelpRecommended Boolean @default(false)
+  professionalHelpReason      String?
+
+  producedBy String  @default("llm") // llm | fallback_template
+  rawModelResponse String? // for debugging; subject to retention policy, never shown in Slack
+
+  createdAt DateTime @default(now())
+
+  @@index([healthCaseId, createdAt])
+}
+
+model EnvironmentalReading {
+  id      String @id @default(cuid())
+  plantId String
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  readingType String // e.g. "temperature", "humidity", "light_lux" — reserved for future sensors
+  value       Float
+  unit        String
+  recordedAt  DateTime @default(now())
+  source      String   @default("manual") // manual | sensor
+
+  createdAt DateTime @default(now())
+
+  @@index([plantId, recordedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Notifications and duplicate prevention
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id      String @id @default(cuid())
+  plantId String
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  notificationType String // SOIL_CHECK | WATERING_GUIDANCE | WET_SOIL_WARNING | HEALTH_WARNING |
+                            // HEALTH_FOLLOW_UP | MISSING_INFORMATION | URGENT_REVIEW
+  duplicateKey String // `${plantId}:${notificationType}:${triggerStateVersion}`
+  status       String @default("PENDING") // PENDING | DELIVERED | RESOLVED | FAILED
+
+  slackChannelId String?
+  slackMessageTs String?
+  slackThreadTs  String?
+
+  errorInfo String?
+
+  createdAt   DateTime  @default(now())
+  deliveredAt DateTime?
+  resolvedAt  DateTime?
+
+  actions NotificationAction[]
+
+  // Only one PENDING/DELIVERED notification may exist per duplicateKey — this is the
+  // actual mechanism (not just application logic) behind duplicate-notification prevention.
+  @@unique([duplicateKey, status])
+  @@index([plantId, notificationType])
+}
+
+model NotificationAction {
+  id             String       @id @default(cuid())
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  actionId       String // Slack action_id, e.g. "mark_watered", "soil_dry"
+  actedBySlackId String
+  actedAt        DateTime @default(now())
+
+  createdAt DateTime @default(now())
+
+  @@index([notificationId])
+}
+
+model Snooze {
+  id      String @id @default(cuid())
+  plantId String
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  snoozedUntil  DateTime
+  reason        String?
+  createdBySlackId String
+
+  createdAt DateTime @default(now())
+
+  @@index([plantId, snoozedUntil])
+}
+
+model FollowUp {
+  id      String @id @default(cuid())
+  plantId String
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  dueAt      DateTime
+  reason     String // soil_recheck | health_recheck
+  fulfilled  Boolean  @default(false)
+  fulfilledAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([plantId, dueAt, fulfilled])
+}
+
+// ---------------------------------------------------------------------------
+// Slack identity
+// ---------------------------------------------------------------------------
+
+model SlackUser {
+  id          String   @id // Slack user ID, used as primary key directly
+  displayName String?
+  isAdmin     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SlackChannel {
+  id        String   @id // Slack channel ID
+  name      String?
+  createdAt DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Audit and configuration
+// ---------------------------------------------------------------------------
+
+model AuditLog {
+  id      String  @id @default(cuid())
+  plantId String?
+  plant   Plant?  @relation(fields: [plantId], references: [id], onDelete: SetNull)
+
+  actor  String // Slack user ID, "scheduler", or "system"
+  action String // e.g. "watering_recorded", "soil_observation_recorded", "notification_sent",
+                 // "identification_corrected", "snooze_created", "health_case_opened"
+  source String // slack_command | slack_action | slack_modal | scheduler | admin
+
+  beforeValue String? // JSON-encoded, when applicable
+  afterValue  String? // JSON-encoded, when applicable
+
+  slackChannelId String?
+  slackMessageTs String?
+  slackThreadTs  String?
+
+  createdAt DateTime @default(now())
+
+  @@index([plantId, createdAt])
+  @@index([actor, createdAt])
+}
+
+model ApplicationSetting {
+  key       String   @id
+  value     String // JSON-encoded value; typed accessors live in src/config/settings.ts
+  updatedAt DateTime @updatedAt
+}

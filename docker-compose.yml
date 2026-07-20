@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: plant_care
+      POSTGRES_PASSWORD: plant_care
+      POSTGRES_DB: plant_care
+    volumes:
+      - plant_care_db_data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - db
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://plant_care:plant_care@db:5432/plant_care?schema=public
+    ports:
+      - '3000:3000'
+    volumes:
+      - plant_care_photos:/app/storage/photos
+
+volumes:
+  plant_care_db_data:
+  plant_care_photos:

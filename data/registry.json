@@ -1,0 +1,509 @@
+{
+  "schema_version": "1.1",
+  "generated_at": "2026-07-19",
+  "plant_count": 9,
+  "global_settings": {
+    "office_timezone": "America/Los_Angeles",
+    "slack_channel": null,
+    "notification_preferences": {
+      "preferred_days": "Monday-Friday",
+      "preferred_hours": "12:00",
+      "weekend_notifications_allowed": false
+    },
+    "_data_needed": [
+      "slack_channel (to be created as #plants once the agent is ready)"
+    ]
+  },
+  "plants": [
+    {
+      "plant_id": "P01",
+      "display_name": "Tropic Snow",
+      "identification": {
+        "common_name": "Tropic Snow",
+        "proposed_scientific_name": "Dieffenbachia seguine",
+        "proposed_cultivar": "'Tropic Snow'",
+        "confidence": "HIGH",
+        "alternative_identifications": [],
+        "confirmed": false,
+        "confirmed_by": null,
+        "confirmed_at": null
+      },
+      "location": "Above the shoe case",
+      "category": "Tropical foliage",
+      "care_profile": {
+        "initial_soil_check_window_days": {"min": 7, "max": 7},
+        "soil_check_method": "Insert a finger or wooden stick 3–5 cm into the soil",
+        "water_only_if": "The upper soil is dry",
+        "special_warning": "Avoid consistently wet soil and standing water"
+      },
+      "pot_info": {
+        "diameter_cm": null,
+        "has_drainage_hole": null,
+        "hidden_nursery_pot": null
+      },
+      "watering_history": [],
+      "soil_condition_history": [],
+      "health_observations": [
+        {
+          "date": "2026-07-19",
+          "source": "photo_analysis",
+          "observation": "Leaves turgid, deep green with heavy cream/yellow-green marbling. No wilting, no spotting, no visible warning signs.",
+          "severity": "NONE"
+        }
+      ],
+      "photo_references": ["photo1.png"],
+      "notification_state": {
+        "status": "no_watering_recorded",
+        "last_trigger_type": null,
+        "last_notification_sent_at": null
+      },
+      "follow_up_date": null,
+      "seasonal_adjustment": {
+        "mode": "standard",
+        "notes": "Not yet evaluated; requires office_timezone to determine local season."
+      },
+      "duplicate_notification_protection": {
+        "cooldown_hours": 24,
+        "last_sent_at": null,
+        "suppress_until": null,
+        "open_trigger_id": null
+      }
+    },
+    {
+      "plant_id": "P02",
+      "display_name": "Variegated Jade",
+      "identification": {
+        "common_name": "Variegated Jade",
+        "proposed_scientific_name": "Crassula ovata",
+        "proposed_cultivar": "'Tricolor'",
+        "confidence": "MEDIUM_HIGH",
+        "alternative_identifications": ["Crassula ovata 'Variegata'"],
+        "confirmed": false,
+        "confirmed_by": null,
+        "confirmed_at": null
+      },
+      "location": "Cabinet below the photo board",
+      "category": "Succulent",
+      "care_profile": {
+        "initial_soil_check_window_days": {"min": 14, "max": 14},
+        "soil_check_method": "Confirm that the soil is dry through most or all of the pot",
+        "water_only_if": "The soil is thoroughly dry",
+        "special_warning": "High overwatering and root-rot risk"
+      },
+      "pot_info": {
+        "diameter_cm": null,
+        "has_drainage_hole": null,
+        "hidden_nursery_pot": null
+      },
+      "watering_history": [],
+      "soil_condition_history": [],
+      "health_observations": [
+        {
+          "date": "2026-07-19",
+          "source": "photo_analysis",
+          "observation": "Firm, plump leaves. Pink blushing on margins is normal high-light stress coloration, not damage. No warning signs.",
+          "severity": "NONE"
+        }
+      ],
+      "photo_references": ["photo2.png"],
+      "notification_state": {
+        "status": "no_watering_recorded",
+        "last_trigger_type": null,
+        "last_notification_sent_at": null
+      },
+      "follow_up_date": null,
+      "seasonal_adjustment": {
+        "mode": "standard",
+        "notes": "Succulent — candidate for extended dormant-season windows. Requires office_timezone."
+      },
+      "duplicate_notification_protection": {
+        "cooldown_hours": 24,
+        "last_sent_at": null,
+        "suppress_until": null,
+        "open_trigger_id": null
+      }
+    },
+    {
+      "plant_id": "P03",
+      "display_name": "Mammillaria Cactus",
+      "identification": {
+        "common_name": "Mammillaria Cactus",
+        "proposed_scientific_name": "Mammillaria hahniana",
+        "proposed_cultivar": null,
+        "confidence": "MEDIUM",
+        "alternative_identifications": ["Mammillaria bombycina", "Other white-haired clustering Mammillaria species"],
+        "confirmed": false,
+        "confirmed_by": null,
+        "confirmed_at": null
+      },
+      "location": "Cabinet below the photo board",
+      "category": "Cactus",
+      "care_profile": {
+        "initial_soil_check_window_days": {"min": 18, "max": 21},
+        "soil_check_method": "Confirm complete soil dryness",
+        "water_only_if": "The entire potting medium is dry",
+        "special_warning": "Reduce watering substantially during low-light or dormant periods"
+      },
+      "pot_info": {
+        "diameter_cm": null,
+        "has_drainage_hole": null,
+        "hidden_nursery_pot": null
+      },
+      "watering_history": [],
+      "soil_condition_history": [],
+      "health_observations": [
+        {
+          "date": "2026-07-19",
+          "source": "photo_analysis",
+          "observation": "Actively flowering (pink/magenta blooms), spines and hair look healthy, no shriveling. Good health sign.",
+          "severity": "NONE"
+        }
+      ],
+      "photo_references": ["photo3.png"],
+      "notification_state": {
+        "status": "no_watering_recorded",
+        "last_trigger_type": null,
+        "last_notification_sent_at": null
+      },
+      "follow_up_date": null,
+      "seasonal_adjustment": {
+        "mode": "standard",
+        "notes": "Cactus — strong dormant-season extension candidate. Requires office_timezone."
+      },
+      "duplicate_notification_protection": {
+        "cooldown_hours": 24,
+        "last_sent_at": null,
+        "suppress_until": null,
+        "open_trigger_id": null
+      }
+    },
+    {
+      "plant_id": "P04",
+      "display_name": "Jelly Bean",
+      "identification": {
+        "common_name": "Jelly Bean",
+        "proposed_scientific_name": "Sedum rubrotinctum",
+        "proposed_cultivar": null,
+        "confidence": "HIGH",
+        "alternative_identifications": [],
+        "confirmed": false,
+        "confirmed_by": null,
+        "confirmed_at": null
+      },
+      "location": "Cabinet below the photo board",
+      "category": "Succulent",
+      "care_profile": {
+        "initial_soil_check_window_days": {"min": 14, "max": 14},
+        "soil_check_method": "Confirm complete soil dryness",
+        "water_only_if": "The potting medium is completely dry",
+        "special_warning": "Watch for stretched growth caused by insufficient light"
+      },
+      "pot_info": {
+        "diameter_cm": null,
+        "has_drainage_hole": null,
+        "hidden_nursery_pot": null
+      },
+      "watering_history": [],
+      "soil_condition_history": [],
+      "health_observations": [
+        {
+          "date": "2026-07-19",
+          "source": "photo_analysis",
+          "observation": "Good color saturation, plump leaves, no visible etiolation/stretching in this photo. No warning signs.",
+          "severity": "NONE"
+        }
+      ],
+      "photo_references": ["photo4.png"],
+      "notification_state": {
+        "status": "no_watering_recorded",
+        "last_trigger_type": null,
+        "last_notification_sent_at": null
+      },
+      "follow_up_date": null,
+      "seasonal_adjustment": {
+        "mode": "standard",
+        "notes": "Succulent — watch light levels for etiolation as an ongoing health observation, not just watering. Requires office_timezone."
+      },
+      "duplicate_notification_protection": {
+        "cooldown_hours": 24,
+        "last_sent_at": null,
+        "suppress_until": null,
+        "open_trigger_id": null
+      }
+    },
+    {
+      "plant_id": "P05",
+      "display_name": "Massangeana",
+      "identification": {
+        "common_name": "Massangeana",
+        "proposed_scientific_name": "Dracaena fragrans",
+        "proposed_cultivar": "'Massangeana'",
+        "confidence": "HIGH",
+        "alternative_identifications": [],
+        "confirmed": false,
+        "confirmed_by": null,
+        "confirmed_at": null
+      },
+      "location": "Next to the window",
+      "category": "Tropical foliage",
+      "care_profile": {
+        "initial_soil_check_window_days": {"min": 10, "max": 10},
+        "soil_check_method": "Check the upper 5 cm of soil",
+        "water_only_if": "The upper soil is dry and the deeper soil is not wet",
+        "special_warning": "Positioned near a window and heater. Ask about hot air, cold drafts and rapid moisture loss."
+      },
+      "pot_info": {
+        "diameter_cm": null,
+        "has_drainage_hole": null,
+        "hidden_nursery_pot": "possible — photo shows what may be a black inner nursery pot inset inside the white decorative pot; unconfirmed"
+      },
+      "watering_history": [],
+      "soil_condition_history": [],
+      "health_observations": [
+        {
+          "date": "2026-07-19",
+          "source": "photo_analysis",
+          "observation": "Several leaf tips show browning/drying and curling, most visible on lower-left leaves. Consistent with the plant's known heater/window microclimate risk, not confirmed cause.",
+          "severity": "LOW"
+        }
+      ],
+      "photo_references": ["photo5.png"],
+      "notification_state": {
+        "status": "no_watering_recorded",
+        "last_trigger_type": null,
+        "last_notification_sent_at": null
+      },
+      "follow_up_date": null,
+      "seasonal_adjustment": {
+        "mode": "standard",
+        "notes": "Microclimate risk (window/heater draft) — soil-check prompts should also ask about draft/heat exposure. Requires office_timezone."
+      },
+      "duplicate_notification_protection": {
+        "cooldown_hours": 24,
+        "last_sent_at": null,
+        "suppress_until": null,
+        "open_trigger_id": null
+      }
+    },
+    {
+      "plant_id": "P06",
+      "display_name": "Meeting Room Pothos",
+      "identification": {
+        "common_name": "Pothos",
+        "proposed_scientific_name": "Epipremnum aureum",
+        "proposed_cultivar": "possibly 'Jade' (solid green form, not classic marbled Golden Pothos)",
+        "confidence": "HIGH",
+        "alternative_identifications": ["Juvenile Golden Pothos not yet showing variegation"],
+        "confirmed": false,
+        "confirmed_by": null,
+        "confirmed_at": null
+      },
+      "location": "On the cabinet below the photo board",
+      "category": "Tropical vine",
+      "care_profile": {
+        "initial_soil_check_window_days": {"min": 7, "max": 10},
+        "soil_check_method": "Check the upper 3–5 cm",
+        "water_only_if": "The upper soil is dry",
+        "special_warning": "Wet soil combined with yellowing should trigger an overwatering inspection"
+      },
+      "pot_info": {
+        "diameter_cm": null,
+        "has_drainage_hole": null,
+        "hidden_nursery_pot": null
+      },
+      "watering_history": [],
+      "soil_condition_history": [],
+      "health_observations": [
+        {
+          "date": "2026-07-19",
+          "source": "photo_analysis",
+          "observation": "One small leaf near the bottom right shows a minor brown/yellow blemish. Minor, worth watching, not urgent.",
+          "severity": "LOW"
+        }
+      ],
+      "photo_references": ["photo6.png"],
+      "notification_state": {
+        "status": "no_watering_recorded",
+        "last_trigger_type": null,
+        "last_notification_sent_at": null
+      },
+      "follow_up_date": null,
+      "seasonal_adjustment": {
+        "mode": "standard",
+        "notes": "Not yet evaluated; requires office_timezone to determine local season."
+      },
+      "duplicate_notification_protection": {
+        "cooldown_hours": 24,
+        "last_sent_at": null,
+        "suppress_until": null,
+        "open_trigger_id": null
+      },
+      "_note": "Location corrected 2026-07-19 per user confirmation — previously listed as Meeting Room 1 in an earlier draft."
+    },
+    {
+      "plant_id": "P07",
+      "display_name": "Limelight",
+      "identification": {
+        "common_name": "Limelight",
+        "proposed_scientific_name": "Dracaena fragrans",
+        "proposed_cultivar": "'Limelight'",
+        "confidence": "MEDIUM_HIGH",
+        "alternative_identifications": [],
+        "confirmed": false,
+        "confirmed_by": null,
+        "confirmed_at": null
+      },
+      "location": "Meeting Room 1",
+      "category": "Tropical foliage",
+      "care_profile": {
+        "initial_soil_check_window_days": {"min": 10, "max": 10},
+        "soil_check_method": "Check the upper 5 cm",
+        "water_only_if": "The upper soil is dry",
+        "special_warning": "Bright lime-green foliage is normal for this cultivar and must not automatically be classified as chlorosis"
+      },
+      "pot_info": {
+        "diameter_cm": null,
+        "has_drainage_hole": null,
+        "hidden_nursery_pot": null
+      },
+      "watering_history": [],
+      "soil_condition_history": [],
+      "health_observations": [
+        {
+          "date": "2026-07-19",
+          "source": "photo_analysis",
+          "observation": "Vigorous, bright new growth. A few leaf tips show mild brown drying at the very tips. The lime-green base color itself is normal for this cultivar and is not chlorosis.",
+          "severity": "LOW"
+        }
+      ],
+      "photo_references": ["photo7.png"],
+      "notification_state": {
+        "status": "no_watering_recorded",
+        "last_trigger_type": null,
+        "last_notification_sent_at": null
+      },
+      "follow_up_date": null,
+      "seasonal_adjustment": {
+        "mode": "standard",
+        "notes": "Not yet evaluated; requires office_timezone to determine local season."
+      },
+      "duplicate_notification_protection": {
+        "cooldown_hours": 24,
+        "last_sent_at": null,
+        "suppress_until": null,
+        "open_trigger_id": null
+      },
+      "_note": "Location corrected 2026-07-19 per user confirmation — previously listed as Meeting Room 2 in an earlier draft."
+    },
+    {
+      "plant_id": "P08",
+      "display_name": "Striped Dracaena",
+      "identification": {
+        "common_name": "Striped Dracaena",
+        "proposed_scientific_name": "Dracaena fragrans",
+        "proposed_cultivar": "'Warneckii'",
+        "confidence": "MEDIUM",
+        "alternative_identifications": ["Dracaena fragrans 'White Jewel'"],
+        "confirmed": false,
+        "confirmed_by": null,
+        "confirmed_at": null
+      },
+      "location": "Meeting Room 2",
+      "category": "Tropical foliage",
+      "care_profile": {
+        "initial_soil_check_window_days": {"min": 10, "max": 10},
+        "soil_check_method": "Check the upper 5 cm",
+        "water_only_if": "The upper soil is dry",
+        "special_warning": "Monitor brown tips, indoor heating and mineral accumulation"
+      },
+      "pot_info": {
+        "diameter_cm": null,
+        "has_drainage_hole": null,
+        "hidden_nursery_pot": null
+      },
+      "watering_history": [],
+      "soil_condition_history": [],
+      "health_observations": [
+        {
+          "date": "2026-07-19",
+          "source": "photo_analysis",
+          "observation": "Good color and turgidity. Very minor tip discoloration on one or two leaves — normal wear, not yet a concern.",
+          "severity": "NONE"
+        }
+      ],
+      "photo_references": ["photo8.png"],
+      "notification_state": {
+        "status": "no_watering_recorded",
+        "last_trigger_type": null,
+        "last_notification_sent_at": null
+      },
+      "follow_up_date": null,
+      "seasonal_adjustment": {
+        "mode": "standard",
+        "notes": "Not yet evaluated; requires office_timezone to determine local season."
+      },
+      "duplicate_notification_protection": {
+        "cooldown_hours": 24,
+        "last_sent_at": null,
+        "suppress_until": null,
+        "open_trigger_id": null
+      },
+      "_note": "Location corrected 2026-07-19 per user confirmation — previously listed as 'next to the bean bag' in an earlier draft."
+    },
+    {
+      "plant_id": "P09",
+      "display_name": "ZZ Plant",
+      "identification": {
+        "common_name": "ZZ Plant",
+        "proposed_scientific_name": "Zamioculcas zamiifolia",
+        "proposed_cultivar": null,
+        "confidence": "HIGH",
+        "alternative_identifications": [],
+        "confirmed": false,
+        "confirmed_by": null,
+        "confirmed_at": null
+      },
+      "location": "Next to the bean bag",
+      "category": "Drought-tolerant rhizomatous plant",
+      "care_profile": {
+        "initial_soil_check_window_days": {"min": 21, "max": 21},
+        "soil_check_method": "Confirm that the pot is dry through most or all of its depth",
+        "water_only_if": "The soil is thoroughly dry",
+        "special_warning": "Do not water when the soil is damp; this plant has a high overwatering risk"
+      },
+      "pot_info": {
+        "diameter_cm": null,
+        "has_drainage_hole": null,
+        "hidden_nursery_pot": null
+      },
+      "watering_history": [],
+      "soil_condition_history": [],
+      "health_observations": [
+        {
+          "date": "2026-07-19",
+          "source": "photo_analysis",
+          "observation": "Glossy leaves, no yellowing or spotting visible. Arching stems are normal growth habit for this species. No warning signs.",
+          "severity": "NONE"
+        }
+      ],
+      "photo_references": ["photo9.png"],
+      "notification_state": {
+        "status": "no_watering_recorded",
+        "last_trigger_type": null,
+        "last_notification_sent_at": null
+      },
+      "follow_up_date": null,
+      "seasonal_adjustment": {
+        "mode": "standard",
+        "notes": "Drought-tolerant — strong dormant-season extension candidate. Requires office_timezone."
+      },
+      "duplicate_notification_protection": {
+        "cooldown_hours": 24,
+        "last_sent_at": null,
+        "suppress_until": null,
+        "open_trigger_id": null
+      },
+      "_note": "Location resolved 2026-07-19 per user confirmation — previously UNKNOWN."
+    }
+  ]
+}
